@@ -28,8 +28,10 @@ function validate(text: string): void {
 }
 
 // Step 3: make sure the output directory exists.
-// We only create /output; we never delete it or anything inside it.
-const OUT_DIR = "/output";
+// The sandbox sets MAKEFUN_OUTPUT_DIR; locally (and as a fallback) we use
+// /output. We only create the directory; we never delete it or anything
+// inside it, because the sandbox mounts it read-only for us.
+const OUT_DIR = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 const OUT_FILE = join(OUT_DIR, "entry.txt");
 if (!existsSync(OUT_DIR)) {
   mkdirSync(OUT_DIR, { recursive: true });
@@ -56,5 +58,6 @@ if (roundTrip !== ENTRY) {
 }
 console.log(`[verify] round-trip OK, entry.txt matches exactly`);
 
-// Step 7: report the final entry.
-console.log(`[done] entry: ${ENTRY}`);
+// Step 7: report the final entry, with its byte size for the record.
+const byteLen = Buffer.byteLength(ENTRY, "utf8");
+console.log(`[done] entry: ${ENTRY} (${ENTRY.length} chars, ${byteLen} bytes)`);
